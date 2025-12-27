@@ -1,0 +1,247 @@
+Table "ms_user" {
+  id uuid [pk, not null, note: "unique id for each user"]
+  personal_id uuid [not null, note: "id for identify user in country"]
+  full_name text [not null, note: "full name of user"]
+  email_address text [not null, note: "email of the user"]
+  country varchar(50) [not null, note: "country of the user"]
+  city varchar(100) [not null, note: "city user live"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of user"
+}
+
+Table "ms_user_account" {
+  id uuid [pk, not null, note: "unique id for each user account"]
+  user_id uuid [ref: > "ms_user".id, unique, not null, note: "each user has one account"]
+  username text [not null, note: "user account for log in"]
+  hash_password text [not null, note: "hashed password"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of user account to login"
+}
+
+Table "ms_role" {
+  id uuid [pk, not null, note: "unique id for each role"]
+  role enum('USER', 'TEACHER', 'ADMIN') [not null, note: "ADMIN/TEACHER/USER"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of role in system"
+}
+
+Table "ms_user_role" {
+  id uuid [pk, not null, note: "unique id for each element"]
+  user_id uuid [ref: > "ms_user".id, not null, note: "each user has many roles"]
+  role_id uuid [ref: > "ms_role".id, not null, note: "each role was assigned to many users"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of role assign to user"
+}
+
+Table "ms_course" {
+  id uuid [pk, not null, note: "unique id for each course"]
+  name text [not null, note: "name of the course"]
+  max_students int [not null, note: "maximum student of the course"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of course"
+}
+
+Table "ms_user_course" {
+  id uuid [pk, not null, note: "unique id for each element"]
+  user_id uuid [ref: > "ms_user".id, not null, note: "each student has many courses to learn"]
+  course_id uuid [ref: > "ms_course".id, not null, note: "each course has many students learn this course"]
+  final_grade float [note: "final grade of course"]
+  status enum('IN_PROGRESS', 'FINISHED') [not null, note: "user status while learning this course"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "users learn courses"
+}
+
+Table "ms_teacher_course" {
+  id uuid [pk, not null, note: "unique id for each element"]
+  teacher_id uuid [ref: > "ms_user".id, not null, note: "each course has many teachers teach"]
+  course_id uuid [ref: > "ms_course".id, not null, note: "each teacher can teach many courses"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "teachers teach courses"
+}
+
+Table "ms_part" {
+  id uuid [pk, not null, note: "unique id for each part"]
+  course_id uuid [ref: > "ms_course".id, not null, note: "each course has many parts"]
+  name text [not null, note: "name of the part"]
+  description text [note: "description of the part"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of part"
+}
+
+Table "ms_document" {
+  id uuid [pk, not null, note: "unique id for each document has posted by teacher"]
+  part_id uuid [ref: > "ms_part".id, not null, note: "each part has many documents"]
+  decription text [note: "discription of the document"]
+  name text [not null, note: "name of the document"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of document post in part"
+}
+
+Table "ms_exam" {
+  id uuid [pk, not null, note: "unqiue id for each exam"]
+  part_id uuid [ref: > "ms_part".id, not null, note: "each part has many exams"]
+  teacher_id uuid [ref: > "ms_user".id, not null, note: "each teacher has many exams"]
+  title text [not null, note: "title of the exam"]
+  description text [note: "discription of the exam"]
+  begin_date timestamp [note: "date begin the exam"]
+  end_date timestamp [note: "date end the exam"]
+  time_limit int [not null, note: "time limit of the exam"]
+  is_published bool [not null, note: "exam published or not"]
+  total_score float [not null, note: "total score of the exam"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of exam post in part"
+}
+
+Table "ms_exam_attemps" {
+  id uuid [pk, not null, note: "unqiue id foer each attemption of the exam"]
+  student_id uuid [ref: > "ms_user".id, not null, note: "each student attemp many exams"]
+  exam_id uuid [ref: > "ms_exam".id, not null, note: "each exam was attemped by many users"]
+  final_score float [not null, note: "final score of the exam that user did"]
+  start_at timestamp [not null, note: "time start the exam"]
+  submitted_at timestamp [not null, note: "time submit the exam"]
+  status enum('IN_PROGRESS', 'SUBMITTED', 'GRADED') [not null, note: "status of the student while doing exam"]
+  teacher_comment text [note: "comment of teacher on student exam"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of student attemp the exam"
+}
+
+Table "ms_question" {
+  id uuid [pk, not null, note: "unqiue id for each questions"]
+  exam_id uuid [ref: > "ms_exam".id, not null, note: "each exam has many questions"]
+  title text [not null, note: "title of the question"]
+  description text [not null, note: "description of the question"]
+  question_type enum('ESSAY', 'SINGLE_CHOICE', 'MULTIPLE_CHOICE', 'FILES') [not null, note: "multiple choice/essay/file"]
+  score float [not null, note: "score of each question"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of questions in the exam"
+}
+
+Table "ms_answer" {
+  id uuid [pk, not null, note: "unique id for each option"]
+  question_id uuid [ref: > "ms_question".id, not null, note: "each question has many options"]
+  content text [not null, note: "content of option"]
+  is_correct bool [not null, note: "the option is the answer or not"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of options can choose in the multiple choice question"
+}
+
+Table "ms_user_question_answer" {
+  id uuid [pk, not null, note: "unique id for each element"]
+  question_id uuid [ref: > "ms_question".id, not null, note: "each question has many student did"]
+  attempt_id uuid [ref: > "ms_exam_attemps".id, not null, note: "each attemption has to do many questions"]
+  answer_content text [note: "answer of essay quesion"]
+  score float [note: "score of this question has been graded"]
+  teacher_feedback text [note: "feedback of teacher on this question"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "user attemp the exam and answer question"
+}
+
+Table "ms_selected_answer" {
+  id uuid [pk, not null, note: "unique id for each element"]
+  user_question_answer_id uuid [ref: > "ms_user_question_answer".id, not null, note: "each question was answered by student has many option to choose"]
+  answer_id uuid [ref: > "ms_answer".id, not null, note: "each answer was answerd by many student answers"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of user answer for multiple choice and single choice question"
+}
+
+Table "ms_answer_files" {
+  id uuid [pk, not null, note: "unqiue id for each element"]
+  user_question_answer_id uuid [ref: > "ms_user_question_answer".id, not null, note: "each user answer on question has many files can submit"]
+  file_name text [not null, note: "name of the file user submit on that question"]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of files user submit for specific question"
+}
+
+Table "ms_note"{
+  id uuid [pk, note: "unique id for each note"]
+  user_course_id uuid [ref: > "ms_user_course".id, note: "each user learn course has many notes", not null]
+  part_id uuid [ref: > "ms_part".id, note: "each user learn course has many notes in part", not null]
+  content text [note: "note of user", not null]
+  created_at timestamp [not null, note: "date created"]
+  modified_at timestamp [not null, note: "date modified"]
+  created_by uuid [not null, note: "user created"]
+  modified_by uuid [not null, note: "user modified"]
+  is_deleted bool [not null, note: "is deleted or not"]
+
+  note: "table of note"
+}
